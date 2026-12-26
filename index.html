@@ -2,300 +2,300 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Navidad 3D para Luz Clarita</title>
-<meta name="claude:search" content="Tarjeta de Navidad animada en 3D para Luz Clarita. Un árbol con luces de colores gira bajo fuegos artificiales y nieve, con el nombre en letras doradas con volumen. Se arrastra para girar el árbol y se toca el cielo para lanzar fuegos artificiales.">
+<title>Para ti, Luz</title>
+<meta name="description" content="Toca el corazón.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden;background:#1a0310;color:#ffedc4;font:italic 600 20px/1.3 'Cormorant Garamond',Georgia,serif}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-canvas:active{cursor:grabbing}
+html,body{height:100%;margin:0;overflow:hidden;background:#12021a;color:#ffe9e4;font:italic 600 20px/1.3 'Cormorant Garamond',Georgia,serif}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
-.plano h1{position:static;width:auto;height:auto;clip-path:none;padding:35vh 20px 0;text-align:center;font-size:48px;line-height:1.05}
-footer{position:absolute;left:0;right:0;bottom:0;padding:0 24px max(18px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;text-shadow:0 1px 10px #1a0310,0 0 3px #1a0310}
-footer p{margin:0 auto;max-width:24em;font-size:clamp(20px,5.4vw,27px);text-wrap:balance}
-footer .b{margin-top:6px;font-size:clamp(17px,4.5vw,21px);color:#f6d9a8}
-footer small{display:block;margin-top:8px;font-size:15px;font-style:normal;color:#eec9a0}
+footer,#inv{position:absolute;left:0;right:0;padding:0 24px;text-align:center;pointer-events:none;text-shadow:0 1px 10px #12021a,0 0 3px #12021a;transition:opacity 1.4s}
+footer{bottom:max(18px,env(safe-area-inset-bottom));opacity:0}
+.abierto footer,.plano footer{opacity:1}
+#inv{bottom:19%;font-size:clamp(25px,7vw,36px)}
+.tocado #inv{opacity:0;transition-duration:.4s}
+footer p{margin:0 auto;max-width:23em;font-size:clamp(19px,5.1vw,26px);text-wrap:balance}
+footer p+p{margin-top:5px;font-size:clamp(22px,6vw,30px);color:#ffc9b8}
+footer small{display:block;margin-top:7px;font-size:15px;font-style:normal;color:#f3b9b4}
+#son{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));height:44px;padding:0 16px;border:1px solid #f0a9a4;border-radius:22px;background:#2a0620cc;color:#ffe9e4;font:600 16px 'Cormorant Garamond',Georgia,serif;cursor:pointer}
+#son:focus-visible,canvas:focus-visible{outline:3px solid #ffd58a;outline-offset:-4px}
+.plano #inv,.plano #son,.plano small{display:none}
+.plano h1{position:static;width:auto;height:auto;clip-path:none;padding:35vh 20px 0;text-align:center;font-size:48px}
+@media (prefers-reduced-motion:reduce){footer,#inv{transition:none}}
 </style>
 </head>
 <body>
-<h1>Feliz Navidad, Luz Clarita</h1>
-<canvas id="c" role="img" aria-label="Árbol de Navidad en 3D con luces de colores, fuegos artificiales y el nombre Luz Clarita en letras de oro"></canvas>
-<footer><p>Te quiero mucho y eres una persona muy importante para mí.</p><p class="b">Que esta Navidad tu sueño se haga realidad.</p><small>Toca el cielo para lanzar fuegos artificiales</small></footer>
+<h1>Te amo, Luz</h1>
+<canvas id="c" tabindex="0" role="button" aria-label="Corazón en 3D. Tócalo para abrir la sorpresa"></canvas>
+<div id="inv">Luz, toca mi corazón</div>
+<footer><p>Tu nombre te queda perfecto: llegaste a mi vida y la llenaste de luz.</p><p>Te amo mucho, hoy y siempre.</p><small>Toca el cielo o el corazón</small></footer>
+<button id="son" type="button" aria-pressed="false">Música: no</button>
 <script src="three.min.js"></script>
-<script src="letras.js"></script>
+<script src="letras.js?v=luz"></script>
 <script>
 {
-const T = THREE, $ = document.getElementById('c');
+const T = THREE, $ = document.getElementById('c'), B = document.body;
 const quieto = matchMedia('(prefers-reduced-motion:reduce)');
-const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
+const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const elastico = u => u <= 0 ? 0 : u >= 1 ? 1 : 1 + Math.pow(2, -9 * u) * Math.sin((u * 8 - .75) * TAU / 3);
 let R;
 try { R = new T.WebGLRenderer({ canvas: $, antialias: true, powerPreference: 'high-performance' }); }
-catch (e) { document.body.className = 'plano'; $.remove(); }
+catch (e) { B.className = 'plano'; $.remove(); }
 if (R) {
-R.outputEncoding = T.sRGBEncoding;
-R.toneMapping = T.ACESFilmicToneMapping;
-R.toneMappingExposure = 1.15;
+R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
 const S = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, .1, 200);
 const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return new T.CanvasTexture(c); };
+const color = h => new T.Color(h).convertSRGBToLinear();
 
 // Cielo y reflejos
-S.background = lienzo(8, 512, (g, w, h) => {
-  const d = g.createLinearGradient(0, 0, 0, h);
-  [[0, '#12041f'], [.35, '#3a0a30'], [.62, '#7d1b3a'], [.72, '#5a0f2b'], [1, '#1a0310']].forEach(s => d.addColorStop(...s));
-  g.fillStyle = d; g.fillRect(0, 0, w, h);
-});
+const franjas = (g, w, h, l) => { const d = g.createLinearGradient(0, 0, 0, h); l.forEach(s => d.addColorStop(...s)); g.fillStyle = d; g.fillRect(0, 0, w, h); };
+S.background = lienzo(8, 512, (g, w, h) => franjas(g, w, h, [[0, '#0c0220'], [.3, '#33083f'], [.52, '#8a1450'], [.63, '#d8416a'], [.7, '#7a1244'], [1, '#12021a']]));
 S.background.encoding = T.sRGBEncoding;
 const estudio = lienzo(512, 256, (g, w, h) => {
-  const d = g.createLinearGradient(0, 0, 0, h);
-  [[0, '#fff1cf'], [.3, '#a8662c'], [.5, '#4a1022'], [.56, '#f0b860'], [.64, '#2b0612'], [1, '#160208']].forEach(s => d.addColorStop(...s));
-  g.fillStyle = d; g.fillRect(0, 0, w, h);
+  franjas(g, w, h, [[0, '#fff1e0'], [.3, '#b4585a'], [.5, '#4a0c2c'], [.56, '#ffb48c'], [.64, '#2b0618'], [1, '#160210']]);
   g.fillStyle = '#fff'; [[40, 40, 50, 60], [190, 30, 24, 80], [300, 50, 70, 40], [430, 30, 22, 90]].forEach(b => g.fillRect(...b));
 });
 estudio.mapping = T.EquirectangularReflectionMapping; estudio.encoding = T.sRGBEncoding;
-const pm = new T.PMREMGenerator(R);
-S.environment = pm.fromEquirectangular(estudio).texture;
-
-const halo = lienzo(64, 64, (g) => {
+S.environment = new T.PMREMGenerator(R).fromEquirectangular(estudio).texture;
+const halo = lienzo(64, 64, g => {
   const d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   [[0, 'rgba(255,255,255,1)'], [.18, 'rgba(255,255,255,.75)'], [.45, 'rgba(255,255,255,.18)'], [1, 'rgba(255,255,255,0)']].forEach(s => d.addColorStop(...s));
   g.fillStyle = d; g.fillRect(0, 0, 64, 64);
 });
-const metal = (color, roughness = .2, metalness = 1) => new T.MeshStandardMaterial({ color, roughness, metalness });
-const oro = metal(0xffcf6b, .2), luz = (size, o = {}) => new T.PointsMaterial({ size, map: halo, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexColors: true, ...o });
-
-S.add(new T.HemisphereLight(0xffd9b0, 0x40101c, .7));
-const foco = new T.DirectionalLight(0xffe2b0, 1.6); foco.position.set(-6, 14, 14); S.add(foco);
+S.add(new T.HemisphereLight(0xffd0d8, 0x40101c, .7));
+const foco = new T.DirectionalLight(0xffe2d0, 1.6); foco.position.set(-6, 14, 14); S.add(foco);
 const destello = new T.PointLight(0xffffff, 0, 60, 1.2); S.add(destello);
+const v = new T.Vector3(), m4 = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler(), e3 = new T.Vector3();
 
-// El resplandor se dibuja un poco por delante de las ramas, sin moverse de su sitio en pantalla
-const resplandor = size => { const m = luz(size, { toneMapped: false }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 cerca = projectionMatrix * vec4(mvPosition.xyz * (1. + 1.1 / mvPosition.z), 1.); gl_Position.z = cerca.z / cerca.w * gl_Position.w;'); }; return m; };
-const puntos = (n, mat) => {
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3));
-  g.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3), 3));
-  const p = new T.Points(g, mat); p.frustumCulled = false; return p;
+// Corazón: contorno clásico inflado en 3D
+const CY = 7.5, borde = a => [16 * Math.sin(a) ** 3 / 16, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a) + 1.5) / 16];
+const enCorazon = (a, f) => { const [x, y] = borde(a), r = Math.pow(Math.max(0, Math.cos(f)), .7); return [x * r, y * r, .52 * Math.sin(f)]; };
+const geoCorazon = (n, m) => {
+  const P = [], I = [];
+  for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) P.push(...enCorazon(i / n * TAU, (j / m - .5) * Math.PI));
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n; I.push(a, a + n, b, b, a + n, b + n); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
 };
-const m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), e = new T.Vector3(), arriba = new T.Vector3(0, 1, 0), col = new T.Color();
-const varios = (geo, mat, n, f) => { const m = new T.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) f(m, i); return m; };
+const TAM = 3.15;
+const rubi = new T.MeshPhysicalMaterial({ color: color(0xb00226), roughness: .24, metalness: .25, clearcoat: 1, clearcoatRoughness: .06, emissive: color(0xb00020), emissiveIntensity: .35, envMapIntensity: .8, side: T.DoubleSide });
+const corazon = new T.Mesh(geoCorazon(140, 60), rubi); corazon.position.y = CY; S.add(corazon);
+const corazonR = new T.Mesh(corazon.geometry, rubi); corazonR.position.y = -CY; S.add(corazonR);
+const aura = new T.Sprite(new T.SpriteMaterial({ map: halo, color: 0xff3a68, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: .6 }));
+aura.position.set(0, CY, -2); S.add(aura);
 
-// Árbol
-const arbol = new T.Group(); S.add(arbol);
-const ALTO = 10, Y0 = 1.1, radio = t => { const p = t * 7, f = p - Math.floor(p); return 3.7 * Math.pow(1 - t, .9) * (1.06 - .3 * f) + .1; };
-const cono = new T.Mesh(new T.ConeGeometry(2.5, ALTO * .94, 24), new T.MeshStandardMaterial({ color: 0x06251a, roughness: 1, envMapIntensity: .2 }));
-cono.position.y = Y0 + ALTO * .47; arbol.add(cono);
-const tronco = new T.Mesh(new T.CylinderGeometry(.4, .5, 1.6, 16), metal(0x4a2412, .8, .1)); tronco.position.y = .7; arbol.add(tronco);
-const aguja = new T.ConeGeometry(.085, 1, 4, 1); aguja.translate(0, .5, 0);
-arbol.add(varios(aguja, new T.MeshStandardMaterial({ roughness: .6, metalness: .15, envMapIntensity: .55 }), 6500, (m, i) => {
-  const t = 1 - Math.sqrt(1 - Math.random() * .995), a = rnd(0, TAU), r = radio(t), L = rnd(.5, .95) * (1.05 - t * .45), y = Y0 + t * ALTO;
-  v.set(Math.cos(a) + rnd(-.35, .35), rnd(-.45, .25), Math.sin(a) + rnd(-.35, .35)).normalize();
-  q.setFromUnitVectors(arriba, v);
-  const b = Math.max(0, r - L * .8);
-  m4.compose(new T.Vector3(Math.cos(a) * b, y, Math.sin(a) * b), q, e.set(1, L, 1));
-  m.setMatrixAt(i, m4);
-  m.setColorAt(i, Math.random() < .07 ? col.set(0xc99a40) : col.setHSL(rnd(.40, .45), rnd(.55, .8), rnd(.1, .25)).convertSRGBToLinear());
-}));
-
-const helice = (t, vueltas, fase, fuera) => { const a = t * vueltas * TAU + fase, r = 3.7 * Math.pow(1 - t, .9) * .98 + fuera; return [Math.cos(a) * r, Y0 + t * ALTO, Math.sin(a) * r]; };
-arbol.add(varios(new T.SphereGeometry(.075, 10, 8), oro, 420, (m, i) => {
-  const t = 1 - Math.sqrt(1 - i / 440); m.setMatrixAt(i, m4.makeTranslation(...helice(t, 6, 0, .2)));
-}));
-
-// Luces de colores del árbol
-const TONOS = [0xff2b3d, 0xffb52e, 0x2fe06a, 0x3aa0ff, 0xff4fc0, 0xfff0c0].map(c => new T.Color(c).convertSRGBToLinear());
-const foquitos = (n, geoR, tam, padre, pos) => {
-  const mat = new T.MeshBasicMaterial({ toneMapped: false });
-  const g = new T.SphereGeometry(geoR, 12, 10); g.scale(1, 1.45, 1);
-  const b = varios(g, mat, n, (m, i) => { m.setMatrixAt(i, m4.makeTranslation(...pos(i))); m.setColorAt(i, TONOS[i % 6]); });
-  b.frustumCulled = false;
-  const p = puntos(n, resplandor(tam)); for (let i = 0; i < n; i++) p.geometry.attributes.position.setXYZ(i, ...pos(i));
-  padre.add(b, p);
-  return { n, b, p, pinta(s) {
-    for (let i = 0; i < n; i++) {
-      const k = .22 + .78 * Math.pow(.5 + .5 * Math.sin(s * 2.6 + (i % 6) * TAU / 6 + (i % 2)), 2);
-      col.copy(TONOS[i % 6]).multiplyScalar(.35 + k * .9); b.setColorAt(i, col);
-      col.copy(TONOS[i % 6]).multiplyScalar(k); p.geometry.attributes.color.setXYZ(i, col.r, col.g, col.b);
-    }
-    b.instanceColor.needsUpdate = p.geometry.attributes.color.needsUpdate = true;
-  } };
-};
-const NL = 190, enLuz = u => helice(1 - Math.sqrt(1 - u), 8, 2.4, .42), luces = foquitos(NL, .13, 2.5, arbol, i => enLuz((i + .5) / (NL + 4)));
-const cable = [...Array(500)].map((_, i) => { const [x, y, z] = enLuz(i / 510); return new T.Vector3(x, y + .16, z); });
-arbol.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cable), 900, .025, 5), metal(0x0f3d26, .5, .3)));
-// Lucecitas cálidas entre las ramas
-const NM = 520, mini = puntos(NM, resplandor(.75)), miniFase = [];
-for (let i = 0; i < NM; i++) {
-  const t = 1 - Math.sqrt(1 - Math.random() * .985), a = rnd(0, TAU), r = 3.7 * Math.pow(1 - t, .9) * 1.02 + .1;
-  mini.geometry.attributes.position.setXYZ(i, Math.cos(a) * r, Y0 + t * ALTO, Math.sin(a) * r); miniFase.push(rnd(0, TAU));
-}
-arbol.add(mini);
-const pintaMini = s => { const c = mini.geometry.attributes.color; for (let i = 0; i < NM; i++) { const k = .25 + .75 * (.5 + .5 * Math.sin(s * (1.5 + i % 4 * .5) + miniFase[i])); c.setXYZ(i, k, k * .62, k * .22); } c.needsUpdate = true; };
-
-// Esferas
-const bola = new T.SphereGeometry(1, 28, 20), capu = new T.CylinderGeometry(.22, .22, .24, 12);
-[[0xd3123a, .16], [0xffc04d, .16], [0xfff0e2, .28]].forEach(([c, r], k) => {
-  const n = 13, sitios = [...Array(n)].map((_, i) => { const j = i * 3 + k, t = 1 - Math.sqrt(1 - (j + 1) / 42), a = j * 2.39996, s = .36 - t * .16, rr = 3.7 * Math.pow(1 - t, .9) + .12; return [Math.cos(a) * rr, Y0 + t * ALTO - .15, Math.sin(a) * rr, s]; });
-  const pon = dy => (m, i) => { const [x, y, z, s] = sitios[i]; m.setMatrixAt(i, m4.compose(new T.Vector3(x, y + dy * s, z), q.identity(), e.set(s, s, s))); };
-  arbol.add(varios(bola, metal(c, r, k === 2 ? .35 : .9), n, pon(0)), varios(capu, oro, n, pon(1.05)));
-});
-
-// Estrella
-const fe = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + Math.PI / 2, r = i % 2 ? .42 : 1.05; fe[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
-const ge = new T.ExtrudeGeometry(fe, { depth: .12, bevelEnabled: true, bevelThickness: .22, bevelSize: .16, bevelSegments: 1 }); ge.center();
-const estrella = new T.Mesh(ge, new T.MeshStandardMaterial({ color: 0xffe08a, roughness: .2, metalness: 1, emissive: 0xffc040, emissiveIntensity: .5 }));
-estrella.position.y = Y0 + ALTO + .85; arbol.add(estrella);
-const brillo = new T.Sprite(new T.SpriteMaterial({ map: halo, color: 0xffc766, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: .7 }));
-brillo.position.copy(estrella.position); S.add(brillo);
-
-// Regalos
-const regalo = (x, z, w, h, c, l, giro) => {
-  const g = new T.Group(), caja = (a, b, d, mat, y) => { const m = new T.Mesh(new T.BoxGeometry(a, b, d), mat); m.position.y = y; g.add(m); };
-  const p = metal(c, .4, .35), r = metal(l, .22);
-  caja(w, h, w, p, h / 2); caja(w * 1.07, h * .2, w * 1.07, p, h * .95);
-  caja(w * .18, h * 1.08, w * 1.1, r, h * .54); caja(w * 1.1, h * 1.08, w * .18, r, h * .54);
-  for (const s of [-1, 1]) { const o = new T.Mesh(new T.TorusGeometry(w * .17, w * .05, 10, 24), r); o.position.set(s * w * .17, h * 1.18, 0); o.scale.y = .75; o.rotation.z = s * .5; g.add(o); }
-  g.position.set(x, 0, z); g.rotation.y = giro; S.add(g);
-};
-regalo(-3.1, 2.1, 1.5, 1.25, 0xb30f32, 0xffc04d, .35); regalo(3.2, 2, 1.6, 1.05, 0xf6e6d8, 0xc4122f, -.3);
-regalo(-1.7, 3.1, 1, .8, 0x0c6b4a, 0xffd98a, -.2); regalo(1.7, 3.1, 1.05, 1, 0xd99a32, 0x7a0c26, .25);
+// Miles de luces que forman el corazón
+const NP = 5200, luces = (() => {
+  const g = new T.BufferGeometry(), P = [], D = [], C = [], K = [], tonos = [0xffd58a, 0xff6d92, 0xffffff, 0xff3d6e, 0xffb3a0].map(h => new T.Color(h));
+  for (let i = 0; i < NP; i++) {
+    const cerca = i % 3 === 0, a = Math.random() * TAU, f = cerca ? rnd(-.12, .12) : Math.asin(rnd(-1, 1)) * .95, h = enCorazon(a, f), k = cerca ? rnd(1.05, 1.13) : rnd(1.03, 1.2);
+    P.push(h[0] * k * TAM, h[1] * k * TAM, h[2] * k * TAM);
+    v.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(); D.push(v.x * rnd(.4, 1.2), v.y * rnd(.4, 1.1), v.z * rnd(.3, 1));
+    const c = tonos[Math.floor(Math.random() * 5)]; C.push(c.r, c.g, c.b); K.push(Math.random(), rnd(.5, 1.25) * (cerca ? 1.2 : .8));
+  }
+  g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('dir', new T.Float32BufferAttribute(D, 3)); g.setAttribute('tono', new T.Float32BufferAttribute(C, 3)); g.setAttribute('k', new T.Float32BufferAttribute(K, 2));
+  const m = new T.ShaderMaterial({
+    uniforms: { s: { value: 0 }, lat: { value: 0 }, exp: { value: 0 }, vis: { value: 0 }, px: { value: 1 }, mapa: { value: halo } },
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: `attribute vec3 dir,tono;attribute vec2 k;uniform float s,lat,exp,px;varying vec3 c;varying float a;
+void main(){vec3 p=position*(1.+lat*(.05+.09*k.x));p+=.05*sin(s*1.7+k.x*40.+position.yzx*3.);
+p+=dir*exp*(7.+4.*k.x);float g=exp*(1.5+k.x*2.);p.xz=mat2(cos(g),-sin(g),sin(g),cos(g))*p.xz;
+vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=px*.34*k.y*(1.+.8*exp)/-m.z;c=tono;a=.35+.65*pow(.5+.5*sin(s*(1.5+k.x*3.)+k.x*60.),2.);}`,
+    fragmentShader: `uniform sampler2D mapa;uniform float vis;varying vec3 c;varying float a;void main(){gl_FragColor=vec4(c,texture2D(mapa,gl_PointCoord).a*a*vis);}`
+  });
+  const p = new T.Points(g, m); p.frustumCulled = false; p.position.y = CY; S.add(p); return p;
+})();
+const U = luces.material.uniforms;
 
 // Letras de oro
-oro.envMapIntensity = 1.7;
-const oroClaro = new T.MeshStandardMaterial({ color: 0xffe6a6, roughness: .25, metalness: .75, envMapIntensity: 1.5, emissive: 0xffc860, emissiveIntensity: .45 }), canto = metal(0xb86a18, .3); canto.envMapIntensity = 1.4;
+const metal = (c, roughness = .2, metalness = 1, envMapIntensity = 1) => new T.MeshStandardMaterial({ color: color(c), roughness, metalness, envMapIntensity });
+const oro = metal(0xffcf6b, .2, 1, 1.7), canto = metal(0xb86a18, .3, 1, 1.4), claro = metal(0xffe6d0, .25, .7, 1.5); claro.emissive = color(0xffb090); claro.emissiveIntensity = .5;
 const fuente = new T.Font(LETRAS), textos = new T.Group(); S.add(textos);
 const letra = (ch, ancho, fondo, bisel, cara) => {
-  const g = new T.ExtrudeGeometry(fuente.generateShapes(ch, 3), { depth: fondo, curveSegments: 7, bevelEnabled: true, bevelThickness: bisel * 1.5, bevelSize: bisel, bevelSegments: 3 });
-  g.center(); g.computeBoundingBox(); const b = g.boundingBox, k = ancho / (b.max.x - b.min.x);
-  const m = new T.Mesh(g, [cara, canto]); m.scale.setScalar(k); m.userData.h = (b.max.y - b.min.y) * k; return m;
+  const g = new T.ExtrudeGeometry(fuente.generateShapes(ch, 3), { depth: fondo, curveSegments: 9, bevelEnabled: true, bevelThickness: bisel * 1.5, bevelSize: bisel, bevelSegments: 3 });
+  g.center(); g.computeBoundingBox(); const b = g.boundingBox, k = ancho / (b.max.x - b.min.x), m = new T.Mesh(g, [cara, canto]);
+  m.scale.setScalar(k); m.userData.h = (b.max.y - b.min.y) * k; return m;
 };
-const nombre = letra('S', 8.3, .5, .034, oro), feliz = letra('F', 6.4, .3, .035, oroClaro);
-nombre.position.y = nombre.userData.h / 2 + .12; feliz.position.y = nombre.userData.h + .62;
-textos.add(nombre, feliz); textos.position.z = 7;
+const nombre = letra('S', 5.4, .5, .034, oro), teamo = letra('F', 3.5, .3, .03, claro);
+nombre.position.y = nombre.userData.h / 2 + .1; teamo.position.set(-1.9, nombre.userData.h + .3, 0);
+textos.add(nombre, teamo); textos.position.z = 7;
+const textosR = new T.Group(); textosR.add(nombre.clone()); textosR.position.z = 7; S.add(textosR);
 
-const sombra = new T.Mesh(new T.PlaneGeometry(9.5, 3), new T.MeshBasicMaterial({ map: halo, color: 0x0a0106, transparent: true, opacity: .95, depthWrite: false }));
-sombra.position.set(0, feliz.position.y, 5.2); S.add(sombra);
-
-// Suelo brillante con reflejo del nombre
-const reflejo = textos.clone(); reflejo.scale.y = -1; reflejo.remove(reflejo.children[1]); S.add(reflejo);
-const suelo = new T.Mesh(new T.PlaneGeometry(160, 60), new T.MeshBasicMaterial({ color: 0x12020a, transparent: true, opacity: .8 }));
+// Suelo brillante
+const suelo = new T.Mesh(new T.PlaneGeometry(160, 60), new T.MeshBasicMaterial({ color: color(0x2a0522), transparent: true, opacity: .78 }));
 suelo.rotation.x = -Math.PI / 2; suelo.position.z = 8; suelo.renderOrder = 1; S.add(suelo);
-const charco = new T.Mesh(new T.PlaneGeometry(24, 18), new T.MeshBasicMaterial({ map: halo, color: 0xb8602a, transparent: true, opacity: .6, blending: T.AdditiveBlending, depthWrite: false }));
+const charco = new T.Mesh(new T.PlaneGeometry(24, 18), new T.MeshBasicMaterial({ map: halo, color: 0xd03a60, transparent: true, opacity: .6, blending: T.AdditiveBlending, depthWrite: false }));
 charco.rotation.x = -Math.PI / 2; charco.position.set(0, .02, 1); charco.renderOrder = 2; S.add(charco);
 
-// Guirnaldas de luces arriba, fijas a la cámara
-const guir = new T.Group(); cam.add(guir); S.add(cam);
-let tiras = [];
-const cuelga = () => {
-  guir.children.slice().forEach(o => { guir.remove(o); o.traverse(c => c.geometry && c.geometry.dispose()); }); tiras = [];
-  const z = 14, H = z * Math.tan(cam.fov * Math.PI / 360), W = H * cam.aspect, n = Math.max(2, Math.round(W / 2.2));
-  [[H * 1.0, .6, 0], [H * .985, .95, .5]].forEach(([y, caida, f], k) => {
-    const paso = 2 * W / n, en = x => { const u = ((x + W) / paso + f) % 1; return y - caida * 4 * u * (1 - u); };
-    const pts = []; for (let i = 0; i <= n * 24; i++) { const x = -W * 1.02 + i * 2.04 * W / (n * 24); pts.push(new T.Vector3(x, en(x), -z - k * .5)); }
-    guir.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), n * 40, .022, 5), metal(0x1c5a3c, .5, .3)));
-    const N = Math.round(W * 2 / .55); tiras.push(foquitos(N, .085, .95, guir, i => { const x = -W + (i + .5) * 2 * W / N; return [x, en(x) - .15, -z - k * .5]; }));
-  });
-};
+// Pétalos de rosa y corazoncitos que suben
+const gp = new T.PlaneGeometry(.42, .5, 5, 5), pp = gp.attributes.position;
+for (let i = 0; i < pp.count; i++) { const x = pp.getX(i) / .21, y = pp.getY(i) / .25; pp.setXYZ(i, x * .21 * Math.sqrt(Math.max(.05, 1 - y * y * .8)) * (1 + y * .25), y * .25, .1 * (x * x + y * y * .6)); }
+gp.computeVertexNormals();
+const lluvia = (geo, mat, n, tonos) => { const m = new T.InstancedMesh(geo, mat, n); m.frustumCulled = false; for (let i = 0; i < n; i++) m.setColorAt(i, color(tonos[i % tonos.length])); S.add(m); return m; };
+const NPe = 130, petalos = lluvia(gp, new T.MeshStandardMaterial({ roughness: .55, side: T.DoubleSide, envMapIntensity: .6 }), NPe, [0xd01038, 0xf04a70, 0xa00830, 0xffa0b0]);
+const NC = 24, chicos = lluvia(geoCorazon(28, 12), new T.MeshStandardMaterial({ roughness: .2, metalness: .5, side: T.DoubleSide }), NC, [0xff3d68, 0xffc56a, 0xff8fa8]);
+const dP = [...Array(NPe)].map(() => ({ x: rnd(-11, 11), y: rnd(0, 20), z: rnd(-4, 13), f: rnd(0, TAU), k: rnd(.6, 1.3) }));
+const dC = [...Array(NC)].map(() => ({ x: rnd(-9, 9), y: rnd(0, 20), z: rnd(-5, 4), f: rnd(0, TAU), k: rnd(.14, .38) }));
 
-// Nieve y estrellas
-const NN = 420, nieve = puntos(NN, luz(.2)), est = puntos(260, luz(.4));
-for (let i = 0; i < NN; i++) { nieve.geometry.attributes.position.setXYZ(i, rnd(-16, 16), rnd(0, 22), rnd(-6, 14)); nieve.geometry.attributes.color.setXYZ(i, .9, .82, .8); }
-for (let i = 0; i < 260; i++) { est.geometry.attributes.position.setXYZ(i, rnd(-40, 40), rnd(6, 40), -30); const k = rnd(.2, 1); est.geometry.attributes.color.setXYZ(i, k, k * .88, k * .7); }
-S.add(nieve, est);
+const puntos = (n, size, o) => {
+  const g = new T.BufferGeometry(); for (const a of ['position', 'color']) g.setAttribute(a, new T.BufferAttribute(new Float32Array(n * 3), 3));
+  const p = new T.Points(g, new T.PointsMaterial({ size, map: halo, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexColors: true, toneMapped: false, ...o })); p.frustumCulled = false; S.add(p); return p;
+};
+const est = puntos(320, .4);
+for (let i = 0; i < 320; i++) { est.geometry.attributes.position.setXYZ(i, rnd(-40, 40), rnd(6, 42), -30); const k = rnd(.2, 1); est.geometry.attributes.color.setXYZ(i, k, k * .85, k * .85); }
 
 // Fuegos artificiales
-const NF = 2600, COLA = 6, fz = -7, chispa = [], fuego = puntos(NF * COLA, luz(.55, { toneMapped: false })); fuego.renderOrder = 3; S.add(fuego);
-for (let i = 0; i < NF; i++) chispa.push({ vida: 0 });
+const NF = 3400, COLA = 6, fz = -7, chispa = [...Array(NF)].map(() => ({ vida: 0 })), fuego = puntos(NF * COLA, .5); fuego.renderOrder = 3;
 let sig = 0, cohetes = [];
-const PALETA = [[0xffc34a, 0xfff0c0], [0xff3b5c, 0xffc34a], [0x46b4ff, 0xe6f4ff], [0xff5ec8, 0xffd0ee], [0x3fe08a, 0xfff0a8], [0xb77bff, 0xffc9f4]];
-const estalla = (x, y, tipo = Math.floor(rnd(0, 4)), pal = PALETA[Math.floor(rnd(0, 6))]) => {
-  const n = tipo === 3 ? 230 : 280, A = new T.Color(pal[0]).convertSRGBToLinear(), B = new T.Color(pal[1]).convertSRGBToLinear(), fza = rnd(6.5, 9);
-  for (let i = 0; i < n; i++) {
-    let vx, vy, vz;
-    if (tipo === 3) { const a = i / n * TAU, k = .4; vx = 16 * Math.sin(a) ** 3 * k; vy = (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * k + 1; vz = rnd(-.3, .3); }
-    else { const u = rnd(-1, 1), a = rnd(0, TAU), s = Math.sqrt(1 - u * u), f = tipo === 1 && i % 3 === 0 ? fza * .45 : fza * rnd(.88, 1); vx = Math.cos(a) * s * f; vy = u * f; vz = Math.sin(a) * s * f; }
-    const c = tipo === 1 && i % 3 === 0 ? B : i % 5 === 0 ? B : A, d = rnd(1.5, 2.3) * (tipo === 2 ? 1.45 : 1);
-    Object.assign(chispa[sig], { x, y, z: fz, vx, vy, vz, r: c.r, g: c.g, b: c.b, vida: d, max: d, peso: tipo === 2 ? 3.2 : 1.7 });
-    sig = (sig + 1) % NF;
-  }
-  destello.color.copy(A); destello.position.set(x, y, 5); destello.intensity = 2.6;
+const PALETA = [[0xffb23a, 0xfff0c0], [0xff2b54, 0xffb0a0], [0xff5ec8, 0xffd0ee], [0xc77bff, 0xffc9f4], [0xffffff, 0xff7090]];
+const suelta = o => { Object.assign(chispa[sig], { z: fz, vz: 0, roce: 1.25, peso: 1.7 }, o); chispa[sig].max = o.vida; sig = (sig + 1) % NF; };
+const palabra = ch => {
+  const L = [], l = []; let tot = 0;
+  fuente.generateShapes(ch, 1).forEach(f => [f, ...f.holes].forEach(c => { const n = c.getLength(); l.push([c, n]); tot += n; }));
+  l.forEach(([c, n]) => L.push(...c.getSpacedPoints(Math.max(6, Math.round(560 * n / tot)))));
+  const X = L.map(p => p.x), Y = L.map(p => p.y), a = Math.min(...X), b = Math.max(...X), c = (Math.min(...Y) + Math.max(...Y)) / 2;
+  return L.map(p => [(p.x - (a + b) / 2) / (b - a), (p.y - c) / (b - a)]);
 };
-const lanza = (x, y, tipo) => cohetes.push({ x: x + rnd(-1, 1), y: .5, tx: x, ty: y, tipo, v: rnd(13, 16) });
+const PAL = { luz: palabra('S'), amo: palabra('F') };
+const escribe = (cual, x, y, ancho) => {
+  for (const [a, b] of PAL[cual]) for (let j = 0; j < 2; j++) { const c = color(j ? 0xffe2a0 : cual === 'luz' ? 0xffb43a : 0xff5a80); suelta({ x, y, vx: a * ancho * 3 + rnd(-.12, .12), vy: b * ancho * 3 + .35 + rnd(-.12, .12), roce: 3, peso: .35, r: c.r, g: c.g, b: c.b, vida: rnd(3, 4.2), fijo: 1 }); }
+  destello.color.set(0xffb070); destello.position.set(x, y, 5); destello.intensity = 3;
+};
+const estalla = (x, y, tipo = Math.random() < .5 ? 3 : Math.floor(rnd(0, 3)), pal = PALETA[Math.floor(rnd(0, 5))], tam = 1) => {
+  const n = tipo === 3 ? 240 : 270, P = color(pal[0]), Q = color(pal[1]), fza = rnd(6, 8.5) * tam;
+  for (let i = 0; i < n; i++) {
+    let vx, vy, vz; const dentro = i % 3 === 0;
+    if (tipo === 3) { const [a, b] = borde(i / n * TAU), k = 6.6 * tam * (dentro ? .55 : 1); vx = a * k; vy = b * k + 1; vz = rnd(-.3, .3); }
+    else { const u = rnd(-1, 1), a = rnd(0, TAU), s = Math.sqrt(1 - u * u), f = tipo === 1 && dentro ? fza * .45 : fza * rnd(.88, 1); vx = Math.cos(a) * s * f; vy = u * f; vz = Math.sin(a) * s * f; }
+    const c = dentro ? Q : P, d = rnd(1.5, 2.3) * (tipo === 2 ? 1.45 : 1);
+    suelta({ x, y, vx, vy, vz, r: c.r, g: c.g, b: c.b, vida: d, peso: tipo === 2 ? 3.2 : 1.7, fijo: 0 });
+  }
+  destello.color.set(pal[0]); destello.position.set(x, y, 5); destello.intensity = 2.4;
+};
+const lanza = (x, y, fin) => cohetes.push({ x: x + rnd(-1, 1), y: .5, tx: x, ty: y, v: rnd(13, 16), fin });
 const avanza = dt => {
   cohetes = cohetes.filter(c => {
-    const f = Math.max(.25, Math.min(1, (c.ty - c.y) / 6)); c.y += c.v * f * dt; c.x += (c.tx - c.x) * dt * 2;
-    for (let i = 0; i < 2; i++) { Object.assign(chispa[sig], { x: c.x, y: c.y, z: fz, vx: rnd(-.4, .4), vy: rnd(-2, -.5), vz: 0, r: 1, g: .72, b: .3, vida: .5, max: .5, peso: 1 }); sig = (sig + 1) % NF; }
-    if (c.y > c.ty - .3) { estalla(c.x, c.y, c.tipo); return false; } return true;
+    c.y += c.v * lim((c.ty - c.y) / 6, .25) * dt; c.x += (c.tx - c.x) * dt * 2;
+    for (let i = 0; i < 2; i++) suelta({ x: c.x, y: c.y, vx: rnd(-.4, .4), vy: rnd(-2, -.5), r: 1, g: .6, b: .4, vida: .5, peso: 1, fijo: 0 });
+    if (c.y > c.ty - .3) { c.fin ? c.fin(c.x, c.y) : estalla(c.x, c.y); return false; } return true;
   });
-  const roce = Math.exp(-1.25 * dt);
-  for (const p of chispa) if (p.vida > 0) { p.vida -= dt; p.vx *= roce; p.vy = p.vy * roce - p.peso * dt; p.vz *= roce; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; }
+  for (const p of chispa) if (p.vida > 0) { const r = Math.exp(-p.roce * dt); p.vida -= dt; p.vx *= r; p.vy = p.vy * r - p.peso * dt; p.vz *= r; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; }
   destello.intensity *= Math.exp(-2.6 * dt);
 };
 const dibujaFuego = () => {
   const P = fuego.geometry.attributes.position, C = fuego.geometry.attributes.color, a = P.array, b = C.array; let j = 0;
   for (const p of chispa) {
     if (p.vida <= 0) continue;
-    const k = p.vida / p.max, luzp = Math.min(1, k * 1.8) * (k < .4 ? rnd(.45, 1.1) : 1);
-    for (let i = 0; i < COLA; i++) { const s = i * .032, l = luzp * (1 - i / COLA) ** 1.5; a[j] = p.x - p.vx * s; a[j + 1] = p.y - p.vy * s; a[j + 2] = p.z - p.vz * s; b[j] = p.r * l; b[j + 1] = p.g * l; b[j + 2] = p.b * l; j += 3; }
+    const k = p.vida / p.max, z = Math.min(1, k * (p.fijo ? 3 : 1.8)) * (k < .4 || p.fijo ? rnd(.5, 1.1) : 1), n = p.fijo && Math.abs(p.vx) + Math.abs(p.vy) < 1.5 ? 1 : COLA;
+    for (let i = 0; i < n; i++) { const s = i * .032, l = z * (1 - i / COLA) ** 1.5; a[j] = p.x - p.vx * s; a[j + 1] = p.y - p.vy * s; a[j + 2] = p.z - p.vz * s; b[j] = p.r * l; b[j + 1] = p.g * l; b[j + 2] = p.b * l; j += 3; }
   }
   fuego.geometry.setDrawRange(0, j / 3); P.needsUpdate = C.needsUpdate = true;
 };
 
-// Colores en espacio lineal, para tonos profundos
-S.traverse(o => o.material && [].concat(o.material).forEach(m => { if (m.isMeshStandardMaterial && !m.userData.l) { m.userData.l = 1; m.color.convertSRGBToLinear(); m.emissive.convertSRGBToLinear(); } }));
-
 // Cámara
-let semiX = 5, techo = 17;
+let semiX = 5, techo = 17, anchoP = 8;
 const encuadra = () => {
   const w = $.clientWidth || innerWidth, h = $.clientHeight || innerHeight;
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(w, h, false);
-  cam.aspect = w / h; const tg = Math.tan(cam.fov * Math.PI / 360), d = Math.max(9.1 / (2 * tg * cam.aspect), 25);
-  cam.position.set(0, 5.2 + d * .06, 7 + d);
-  const alto = 2 * tg * d; cam.lookAt(0, Math.max(4.6, alto * .245), 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  const D = cam.position.z - fz; semiX = D * tg * cam.aspect * .72;
-  techo = v.set(0, .62, .5).unproject(cam).sub(cam.position).multiplyScalar(1).normalize().y / -v.z * D + cam.position.y;
-  cuelga();
+  cam.aspect = w / h; const tg = Math.tan(cam.fov * Math.PI / 360), d = Math.max(9.1 / (2 * tg * cam.aspect), 25), alto = 2 * tg * d;
+  cam.position.set(0, 5.2 + d * .06, 7 + d); cam.lookAt(0, Math.max(4.6, alto * .245), 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const D = cam.position.z - fz; semiX = D * tg * cam.aspect * .72; anchoP = Math.min(9, semiX * 1.7);
+  v.set(0, .74, .5).unproject(cam).sub(cam.position); techo = cam.position.y - v.y / v.z * D;
+  U.px.value = h * R.getPixelRatio() / (2 * tg);
 };
 
-let giro = 0, extra = 0, inercia = 0, ult = 0, prox = .4, s = 0;
+// La sorpresa, en segundos desde que toca el corazón
+let s = 0, tb = -1, ult = 0, prox = 0, turno = 0, giro = 0, inercia = 0, golpe = 0, hecho = {};
+const una = (k, t, f) => { if (tb >= t && !hecho[k]) { hecho[k] = 1; f(); } };
+const latido = t => { t %= 1.25; return Math.exp(-(((t - .14) / .075) ** 2)) + .6 * Math.exp(-(((t - .4) / .085) ** 2)); };
+const abre = () => { if (tb < 0) { tb = 0; B.classList.add('tocado'); } };
+const guion = () => {
+  una('bum', 1.2, () => { estalla(0, CY, 3, PALETA[1], 1.5); estalla(0, CY, 0, PALETA[0], 1.3); destello.position.set(0, CY, 6); destello.intensity = 6; });
+  una('a', 2.6, () => { lanza(-semiX * .8, techo * .8, (x, y) => estalla(x, y, 3, PALETA[1])); lanza(semiX * .8, techo * .85, (x, y) => estalla(x, y, 3, PALETA[2])); });
+  una('texto', 4.4, () => { B.classList.add('abierto'); $.setAttribute('aria-label', 'Corazón en 3D que late, con fuegos artificiales y las palabras Te amo, Luz'); });
+  una('luz', 5, () => lanza(0, techo, (x, y) => escribe('luz', x, y, anchoP * .66)));
+  if (tb > 8.6 && (prox -= escala.dt) <= 0) {
+    turno++;
+    if (turno % 7 === 0) { const c = turno % 14 ? 'amo' : 'luz'; lanza(0, techo, (x, y) => escribe(c, x, y, anchoP * (c === 'luz' ? .66 : .95))); prox = 2.6; }
+    else { lanza((turno % 2 ? -1 : 1) * rnd(.45, 1) * semiX, rnd(techo * .62, techo)); prox = rnd(.6, 1.3); }
+  }
+};
+const escala = { dt: 0 };
 const pinta = () => {
-  arbol.rotation.y = giro + extra; estrella.rotation.y = -arbol.rotation.y + Math.sin(s * .9) * .55;
-  textos.rotation.y = Math.sin(s * .6) * .16; reflejo.rotation.y = textos.rotation.y;
-  brillo.scale.setScalar(5.4 + Math.sin(s * 2.2) * .7);
-  luces.pinta(s); pintaMini(s); tiras.forEach((t, i) => t.pinta(s + i)); dibujaFuego(); R.render(S, cam);
+  const antes = tb < 0, u = tb - 1.2; let k = 1, tiembla = 0, lat = latido(s) + golpe;
+  if (antes) k = .5; else if (u < 0) { k = .5 + .28 * Math.pow(tb / 1.2, 2); lat = .5 + .5 * Math.sin(tb * tb * 34); tiembla = tb * .07; }
+  else k = u < .12 ? .78 * (1 - u / .12) : elastico((tb - 3.1) / 1.6);
+  const z = Math.max(.0001, k * (1 + lat * .07)) * TAM;
+  corazon.visible = corazonR.visible = k > .001; corazon.scale.setScalar(z); corazonR.scale.set(z, -z, z);
+  corazon.rotation.y = corazonR.rotation.y = luces.rotation.y = giro + Math.sin(s * .7) * .38;
+  corazon.position.x = Math.sin(s * 71) * tiembla; corazon.position.y = CY + Math.cos(s * 83) * tiembla;
+  rubi.emissiveIntensity = .12 + lat * .4;
+  aura.scale.setScalar((antes || u < 0 ? 10 : 15) * (1 + lat * .12)); aura.material.opacity = .38 + lat * .22;
+  const w = lim(u / 2.7); U.s.value = s; U.lat.value = lat; U.vis.value = u < 0 ? 0 : .42 + .5 * Math.sin(Math.PI * w) + lat * .14; U.exp.value = u < 0 || w >= 1 ? 0 : Math.sin(Math.PI * Math.pow(w, .5));
+  const n = elastico((tb - 3.9) / 1.5), n2 = elastico((tb - 4.5) / 1.5);
+  textos.visible = textosR.visible = n > 0; textos.scale.setScalar(Math.max(.001, n)); textosR.scale.set(textos.scale.x, -textos.scale.x, textos.scale.x);
+  teamo.visible = n2 > 0; const kt = teamo.userData.k || (teamo.userData.k = teamo.scale.x); teamo.scale.setScalar(kt * Math.max(.001, n2));
+  textos.rotation.y = textosR.rotation.y = Math.sin(s * .6) * .16;
+  dP.forEach((p, i) => petalos.setMatrixAt(i, m4.compose(v.set(p.x + Math.sin(s * .8 + p.f) * .8, p.y, p.z), q.setFromEuler(eu.set(s * p.k + p.f, s * .7 + p.f, p.f)), e3.setScalar(p.k)))); petalos.instanceMatrix.needsUpdate = true;
+  dC.forEach((p, i) => chicos.setMatrixAt(i, m4.compose(v.set(p.x + Math.sin(s + p.f) * .4, p.y, p.z), q.setFromEuler(eu.set(0, s * 1.2 + p.f, 0)), e3.setScalar(tb > 3 ? p.k : .0001)))); chicos.instanceMatrix.needsUpdate = true;
+  dibujaFuego(); R.render(S, cam);
 };
 const cuadro = ms => {
   if (quieto.matches) return;
   requestAnimationFrame(cuadro);
-  const dt = Math.min(.05, (ms - ult) / 1000 || 0); ult = ms; s += dt;
-  giro += dt * .28; extra += inercia; inercia *= .94;
-  prox -= dt; if (prox <= 0) { const lado = Math.random() < .5 ? -1 : 1; lanza(lado * rnd(.3, 1) * semiX, rnd(techo * .72, techo)); prox = rnd(.55, 1.35); }
+  const dt = Math.min(.05, Math.max(0, (ms - ult) / 1000) || 0); ult = ms; s += dt; escala.dt = dt; golpe *= Math.exp(-4 * dt);
+  giro += inercia; inercia *= .94; giro *= Math.exp(-.35 * dt);
+  if (tb >= 0) { tb += dt; guion(); } else if (s > 12) abre();
   avanza(dt);
-  const N = nieve.geometry.attributes.position; for (let i = 0; i < NN; i++) { let y = N.getY(i) - dt * (.7 + i % 5 * .16); if (y < 0) y = 22; N.setY(i, y); N.setX(i, N.getX(i) + Math.sin(s + i) * dt * .25); } N.needsUpdate = true;
+  for (const p of dP) { p.y -= dt * (.6 + p.k * .5); if (p.y < 0) p.y = 20; }
+  for (const p of dC) { p.y += dt * (.5 + p.k * 2); if (p.y > 20) { p.y = 0; p.x = rnd(-9, 9); } }
   pinta();
 };
 const foto = () => {
-  chispa.forEach(p => p.vida = 0); sig = 0;
-  estalla(-semiX * .7, techo * .92, 0, PALETA[0]); estalla(semiX * .72, techo * .98, 3, PALETA[1]); estalla(semiX * .75, techo * .62, 1, PALETA[2]); estalla(-semiX * .8, techo * .6, 1, PALETA[3]);
-  for (let i = 0; i < 26; i++) avanza(.03);
+  tb = 99; s = .14; B.className = 'tocado abierto'; chispa.forEach(p => p.vida = 0); sig = 0;
+  escribe('luz', 0, techo, anchoP * .66); estalla(-semiX * .85, techo * .68, 3, PALETA[1], .8); estalla(semiX * .85, techo * .7, 3, PALETA[2], .8);
+  for (let i = 0; i < 30; i++) avanza(.03);
   destello.intensity = .8; pinta();
 };
 const empieza = () => { encuadra(); if (quieto.matches) foto(); else { ult = performance.now(); requestAnimationFrame(cuadro); } };
 quieto.addEventListener('change', empieza);
-new ResizeObserver(() => { encuadra(); quieto.matches ? foto() : pinta(); }).observe(document.body);
+new ResizeObserver(() => { encuadra(); quieto.matches ? foto() : pinta(); }).observe(B);
+
+// Cajita de música, solo después de un toque
+const son = document.getElementById('son'); let au = null, suena = false, paso = 0, cuando = 0, reloj = 0;
+const nota = (f, t, vol, dur) => { for (const [m, k] of [[1, 1], [3, .18]]) { const o = au.createOscillator(), g = au.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * k, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(au.destination); o.start(t); o.stop(t + dur); } };
+const ACORDES = [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]], ORDEN = [0, 2, 1, 3, 2, 1, 3, 2], hz = n => 440 * 2 ** ((n - 69) / 12);
+const toca = () => { while (cuando < au.currentTime + .4) { const a = ACORDES[Math.floor(paso / 8) % 4], i = paso % 8; nota(hz(a[ORDEN[i]] + 12), cuando, .07, 1.6); if (i === 0) nota(hz(a[0] - 12), cuando, .1, 2.6); if (i === 4 && paso % 16 > 7) nota(hz(a[2] + 24), cuando, .035, 2); cuando += .3; paso++; } };
+const musica = si => {
+  try {
+    if (si && !au) au = new (window.AudioContext || window.webkitAudioContext)();
+    suena = si; clearInterval(reloj);
+    if (si) { au.resume(); cuando = au.currentTime + .1; toca(); reloj = setInterval(toca, 150); } else if (au) au.suspend();
+  } catch (_) { suena = false; }
+  son.textContent = suena ? 'Música: sí' : 'Música: no'; son.setAttribute('aria-pressed', suena);
+};
+son.addEventListener('click', () => musica(!suena));
+document.addEventListener('visibilitychange', () => { if (suena) { if (document.hidden) { clearInterval(reloj); au.suspend(); } else musica(true); } });
 
 // Tocar y arrastrar
+const pulsa = (x, y) => {
+  if (tb < 0) { abre(); musica(true); return; }
+  if (tb < 3) return;
+  if (Math.abs(x) < 4.2 && Math.abs(y - CY) < 3.6) { golpe = 1.6; estalla(0, CY, 3, PALETA[Math.floor(rnd(0, 5))], 1.35); } else estalla(x, Math.max(4, y));
+  if (quieto.matches) { for (let i = 0; i < 22; i++) avanza(.03); golpe = 0; pinta(); }
+};
 let ax = null, x0 = 0, movio = false;
 $.addEventListener('pointerdown', ev => { ax = x0 = ev.clientX; movio = false; try { $.setPointerCapture(ev.pointerId); } catch (_) {} });
-$.addEventListener('pointermove', ev => { if (ax === null) return; const d = ev.clientX - ax; ax = ev.clientX; if (Math.abs(ax - x0) > 8) movio = true; if (movio) { inercia = d * .006; if (quieto.matches) { extra += inercia; pinta(); } } });
+$.addEventListener('pointermove', ev => { if (ax === null) return; const d = ev.clientX - ax; ax = ev.clientX; if (Math.abs(ax - x0) > 8) movio = true; if (movio) { inercia = d * .008; if (quieto.matches) { giro += inercia; pinta(); } } });
 $.addEventListener('pointercancel', () => ax = null);
 $.addEventListener('pointerup', ev => {
   ax = null; if (movio) return;
   const b = $.getBoundingClientRect(); v.set((ev.clientX - b.left) / b.width * 2 - 1, 1 - (ev.clientY - b.top) / b.height * 2, .5).unproject(cam).sub(cam.position);
-  const k = (fz - cam.position.z) / v.z, x = cam.position.x + v.x * k, y = Math.max(4, cam.position.y + v.y * k);
-  if (quieto.matches) { estalla(x, y); for (let i = 0; i < 22; i++) avanza(.03); pinta(); } else estalla(x, y);
+  const k = (fz - cam.position.z) / v.z; pulsa(cam.position.x + v.x * k, cam.position.y + v.y * k);
 });
+$.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pulsa(0, CY); } });
 empieza();
 }
 }
